@@ -29,13 +29,20 @@ private fun <T> PdfViewerFragment.privateField(name: String): T? = runCatching {
 
 @Suppress("RestrictedApi")
 val PdfViewerFragment.pageCount: Int
-    get() = privateField<androidx.pdf.viewer.PaginationModel>("paginationModel")?.numPages ?: 0
+    get() = runCatching {
+        privateField<androidx.pdf.viewer.PaginationModel>("paginationModel")?.numPages
+    }.getOrNull() ?: 0 // the model throws until the first page has been laid out
 
 /**
  * Scrolls so [page] (0-based) is at the top. Returns false if the document isn't ready yet.
  */
 @Suppress("RestrictedApi")
-fun PdfViewerFragment.goToPage(page: Int): Boolean {
+fun PdfViewerFragment.goToPage(page: Int): Boolean = runCatching {
+    goToPageUnchecked(page)
+}.getOrDefault(false)
+
+@Suppress("RestrictedApi")
+private fun PdfViewerFragment.goToPageUnchecked(page: Int): Boolean {
     val model = privateField<androidx.pdf.viewer.PaginationModel>("paginationModel")
         ?: return false
     val zoomView = privateField<androidx.pdf.widget.ZoomView>("zoomView") ?: return false
