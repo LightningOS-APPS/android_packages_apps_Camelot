@@ -50,6 +50,8 @@ private fun PdfViewerFragment.goToPageUnchecked(page: Int): Boolean {
     val viewArea = privateField<androidx.pdf.viewer.PaginatedView>("paginatedView")?.viewArea
         ?: android.graphics.Rect(0, 0, model.width, model.size)
     val location = model.getPageLocation(page, viewArea)
-    zoomView.scrollTo(zoomView.scrollX, (location.top * zoomView.zoom).toInt())
+    // the 3-arg scrollTo clamps the position and reports it as stable, which makes the
+    // viewer lay out and render the pages that are now on screen
+    zoomView.scrollTo(zoomView.scrollX, (location.top * zoomView.zoom).toInt(), true)
     return true
 }
