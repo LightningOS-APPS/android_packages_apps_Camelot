@@ -11,7 +11,7 @@
     </style>
 
     <!-- LightningOS: icon buttons in the floating toolbar -->
-    <style name="Camelot.ToolbarButton">
+    <style name="Camelot.ToolbarButton" parent="">
         <item name="android:layout_width">48dp</item>
         <item name="android:layout_height">48dp</item>
         <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
