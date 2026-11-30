@@ -20,20 +20,44 @@ import androidx.core.view.marginTop
 import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.activityViewModels
 import androidx.pdf.viewer.fragment.PdfViewerFragment
+import androidx.pdf.viewer.fragment.pageCount
 import androidx.pdf.viewer.fragment.pdfName
 import androidx.pdf.widget.FastScrollView
 import androidx.pdf.widget.pageIndicatorExt
 import androidx.pdf.widget.zoomView
 import androidx.pdf.widget.zoomViewBasePadding
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import org.lineageos.camelot.ReadingMode
+import org.lineageos.camelot.recents.RecentsStore
 import org.lineageos.camelot.viewmodels.PdfViewModel
 
 @RequiresExtension(extension = Build.VERSION_CODES.S, version = 13)
 class CamelotPdfViewerFragment : PdfViewerFragment() {
     private val pdfViewModel by activityViewModels<PdfViewModel>()
 
+    // LightningOS: room for the floating bottom toolbar (64dp bar + 16dp margin + 8dp gap)
+    private val bottomBarSpace: Int
+        get() = (88 * resources.displayMetrics.density).toInt()
+
+    /** LightningOS: colour filter over the rendered pages. */
+    var readingMode: ReadingMode = ReadingMode.DAY
+        set(value) {
+            field = value
+            applyReadingMode()
+        }
+
+    private fun applyReadingMode() {
+        val fastScrollView = view?.findViewById<FastScrollView>(
+            androidx.pdf.R.id.fast_scroll_view
+        ) ?: return
+        @Suppress("RestrictedApi")
+        runCatching { fastScrollView.zoomView }.getOrNull()?.let { readingMode.applyTo(it) }
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        applyReadingMode()
 
         ViewCompat.setOnApplyWindowInsetsListener(
             view.findViewById(androidx.pdf.R.id.fast_scroll_view)
@@ -52,7 +76,7 @@ class CamelotPdfViewerFragment : PdfViewerFragment() {
                                 0,
                                 it.top + insets.top + pdfViewModel.toolbarHeight.value,
                                 0,
-                                it.bottom + insets.bottom,
+                                it.bottom + insets.bottom + bottomBarSpace,
                             )
                         }
 
@@ -83,7 +107,7 @@ class CamelotPdfViewerFragment : PdfViewerFragment() {
 
                 if (!pdfViewModel.immersiveMode.value) {
                     v.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                        bottomMargin = originalMargins.bottom + insets.bottom
+                        bottomMargin = originalMargins.bottom + insets.bottom + bottomBarSpace
                     }
                 }
 
@@ -96,6 +120,16 @@ class CamelotPdfViewerFragment : PdfViewerFragment() {
         super.onLoadDocumentSuccess()
 
         pdfViewModel.setPdfName(pdfName)
+
+        applyReadingMode()
+
+        // LightningOS: remember it for the home screen
+        documentUri?.let { uri ->
+            val context = context ?: return@let
+            val name = pdfName ?: uri.lastPathSegment ?: return@let
+            RecentsStore.add(context, uri, name)
+            pageCount.takeIf { it > 0 }?.let { RecentsStore.setPages(context, uri.toString(), it) }
+        }
     }
 
     override fun onLoadDocumentError(error: Throwable) {

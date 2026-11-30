@@ -16,3 +16,33 @@ private val PdfViewerFragment.fileData: DisplayData?
 @Suppress("RestrictedApi")
 val PdfViewerFragment.pdfName: String?
     get() = fileData?.name
+
+// LightningOS: page count and jump-to-page, using the viewer's own pagination model
+
+@Suppress("RestrictedApi")
+private fun <T> PdfViewerFragment.privateField(name: String): T? = runCatching {
+    @Suppress("UNCHECKED_CAST")
+    PdfViewerFragment::class.java.getDeclaredField(name).apply {
+        isAccessible = true
+    }.get(this) as? T
+}.getOrNull()
+
+@Suppress("RestrictedApi")
+val PdfViewerFragment.pageCount: Int
+    get() = privateField<androidx.pdf.viewer.PaginationModel>("paginationModel")?.numPages ?: 0
+
+/**
+ * Scrolls so [page] (0-based) is at the top. Returns false if the document isn't ready yet.
+ */
+@Suppress("RestrictedApi")
+fun PdfViewerFragment.goToPage(page: Int): Boolean {
+    val model = privateField<androidx.pdf.viewer.PaginationModel>("paginationModel")
+        ?: return false
+    val zoomView = privateField<androidx.pdf.widget.ZoomView>("zoomView") ?: return false
+    if (page < 0 || page >= model.numPages) return false
+    val viewArea = privateField<androidx.pdf.viewer.PaginatedView>("paginatedView")?.viewArea
+        ?: android.graphics.Rect(0, 0, model.width, model.size)
+    val location = model.getPageLocation(page, viewArea)
+    zoomView.scrollTo(zoomView.scrollX, (location.top * zoomView.zoom).toInt())
+    return true
+}

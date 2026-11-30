@@ -1,8 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
      SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-FileCopyrightText: LightningOS
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <style name="Theme.Camelot" parent="Theme.Material3.DayNight.NoActionBar" />
+    <style name="Theme.Camelot" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <!-- LightningOS: icon buttons in the floating toolbar -->
+    <style name="Camelot.ToolbarButton">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="tint">?attr/colorOnSurface</item>
+    </style>
 </resources>

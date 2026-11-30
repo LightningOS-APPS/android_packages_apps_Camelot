@@ -11,9 +11,15 @@ import android.os.Build
 import android.os.Bundle
 import android.print.PrintAttributes
 import android.print.PrintManager
+import android.text.InputType
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
 import android.view.View.MeasureSpec
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.PopupMenu
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -26,11 +32,15 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import androidx.pdf.viewer.fragment.goToPage
+import androidx.pdf.viewer.fragment.pageCount
 import org.lineageos.camelot.fragments.CamelotPdfViewerFragment
 import org.lineageos.camelot.print.CamelotPdfDocumentAdapter
 import org.lineageos.camelot.viewmodels.PdfViewModel
@@ -43,6 +53,9 @@ class PdfViewerActivity : AppCompatActivity(R.layout.activity_main) {
 
     // Views
     private val toolbar by lazy { findViewById<MaterialToolbar>(R.id.toolbar) }
+    private val appBarLayout by lazy { findViewById<AppBarLayout>(R.id.appBarLayout) }
+    private val topBar by lazy { findViewById<View>(R.id.topBar) }
+    private val bottomToolbar by lazy { findViewById<View>(R.id.bottomToolbar) }
 
     // Insets
     private val windowInsetsController by lazy {
@@ -68,6 +81,12 @@ class PdfViewerActivity : AppCompatActivity(R.layout.activity_main) {
     // Intents
     private val intentListener = Consumer<Intent> { intent ->
         intent.data?.let {
+            // LightningOS: keep access so the file can be reopened from Recents
+            runCatching {
+                contentResolver.takePersistableUriPermission(
+                    it, Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            }
             pdfUri = it
         }
     }
@@ -92,8 +111,8 @@ class PdfViewerActivity : AppCompatActivity(R.layout.activity_main) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        toolbar.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
-        pdfViewModel.setToolbarHeight(toolbar.measuredHeight)
+        topBar.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
+        pdfViewModel.setToolbarHeight(topBar.measuredHeight)
 
         windowInsetsController.systemBarsBehavior =
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
@@ -103,6 +122,26 @@ class PdfViewerActivity : AppCompatActivity(R.layout.activity_main) {
             setDisplayHomeAsUpEnabled(true)
             setDisplayShowHomeEnabled(true)
         }
+
+        // LightningOS: floating bottom toolbar
+        findViewById<View>(R.id.buttonShare).setOnClickListener { share() }
+        findViewById<View>(R.id.buttonDownload).setOnClickListener { download() }
+        findViewById<View>(R.id.buttonGoToPage).setOnClickListener { showGoToPageDialog() }
+        findViewById<View>(R.id.buttonPrint).setOnClickListener { print() }
+        findViewById<View>(R.id.buttonReadingMode).setOnClickListener { showReadingModeMenu(it) }
+        listOf(
+            R.id.buttonShare to R.string.share,
+            R.id.buttonDownload to R.string.download,
+            R.id.buttonGoToPage to R.string.go_to_page,
+            R.id.buttonPrint to R.string.print,
+            R.id.buttonReadingMode to R.string.reading_mode,
+        ).forEach { (id, label) ->
+            findViewById<View>(id).apply {
+                contentDescription = getString(label)
+                tooltipText = getString(label)
+            }
+        }
+        pdfViewerFragment.readingMode = ReadingMode.load(this)
 
         addOnNewIntentListener(intentListener)
         intentListener.accept(intent)
@@ -136,20 +175,6 @@ class PdfViewerActivity : AppCompatActivity(R.layout.activity_main) {
             true
         }
 
-        R.id.action_send -> {
-            startActivity(
-                Intent.createChooser(
-                    Intent(Intent.ACTION_SEND).apply {
-                        flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
-                        putExtra(Intent.EXTRA_STREAM, pdfUri)
-                        type = MIME_TYPE_PDF
-                    },
-                    getString(R.string.share)
-                )
-            )
-            true
-        }
-
         R.id.action_open_with -> {
             startActivity(
                 Intent.createChooser(
@@ -163,31 +188,137 @@ class PdfViewerActivity : AppCompatActivity(R.layout.activity_main) {
             true
         }
 
-        R.id.action_download -> {
-            documentLauncher.launch(
+        else -> super.onOptionsItemSelected(item)
+    }
+
+    private fun share() {
+        val uri = pdfUri ?: return
+        startActivity(
+            Intent.createChooser(
+                Intent(Intent.ACTION_SEND).apply {
+                    flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    type = MIME_TYPE_PDF
+                },
+                getString(R.string.share)
+            )
+        )
+    }
+
+    private fun download() {
+        pdfUri ?: return
+        documentLauncher.launch(
+            pdfViewModel.pdfName.value ?: getString(R.string.pdf_document)
+        )
+    }
+
+    private fun print() {
+        pdfUri?.let {
+            val printManager = getSystemService(PrintManager::class.java)
+            val printDocumentAdapter = CamelotPdfDocumentAdapter(
+                contentResolver,
+                it,
                 pdfViewModel.pdfName.value ?: getString(R.string.pdf_document)
             )
-            true
+            printManager.print(
+                printDocumentAdapter.name,
+                printDocumentAdapter,
+                PrintAttributes.Builder().build()
+            )
+        }
+    }
+
+    // LightningOS: jump straight to a page number
+    private fun showGoToPageDialog() {
+        val pages = pdfViewerFragment.pageCount
+        if (pages <= 0) {
+            Toast.makeText(this, R.string.document_loading, Toast.LENGTH_SHORT).show()
+            return
         }
 
-        R.id.action_print -> {
-            pdfUri?.let {
-                val printManager = getSystemService(PrintManager::class.java)
-                val printDocumentAdapter = CamelotPdfDocumentAdapter(
-                    contentResolver,
-                    it,
-                    pdfViewModel.pdfName.value ?: getString(R.string.pdf_document)
-                )
-                printManager.print(
-                    printDocumentAdapter.name,
-                    printDocumentAdapter,
-                    PrintAttributes.Builder().build()
-                )
+        val padding = (24 * resources.displayMetrics.density).toInt()
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            hint = getString(R.string.go_to_page_hint, pages)
+            isSingleLine = true
+        }
+        val container = FrameLayout(this).apply {
+            setPadding(padding, padding / 2, padding, 0)
+            addView(input)
+        }
+
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.go_to_page)
+            .setView(container)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.go, null)
+            .create()
+
+        fun submit() {
+            val page = input.text.toString().toIntOrNull()
+            if (page == null || page < 1 || page > pages) {
+                input.error = getString(R.string.go_to_page_invalid, pages)
+                return
             }
-            true
+            if (!pdfViewerFragment.goToPage(page - 1)) {
+                Toast.makeText(this, R.string.document_loading, Toast.LENGTH_SHORT).show()
+            }
+            dialog.dismiss()
         }
 
-        else -> super.onOptionsItemSelected(item)
+        input.setOnEditorActionListener { _, _, _ ->
+            submit()
+            true
+        }
+        dialog.setOnShowListener {
+            dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener { submit() }
+            input.requestFocus()
+        }
+        dialog.window?.setSoftInputMode(
+            android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
+        )
+        dialog.show()
+    }
+
+    // LightningOS: Day / Night / Sepia
+    private fun showReadingModeMenu(anchor: View) {
+        val current = ReadingMode.load(this)
+        PopupMenu(this, anchor).apply {
+            ReadingMode.entries.forEachIndexed { index, mode ->
+                menu.add(0, index, index, mode.label).apply {
+                    isCheckable = true
+                    isChecked = mode == current
+                }
+            }
+            menu.setGroupCheckable(0, true, true)
+            setOnMenuItemClickListener { item ->
+                val mode = ReadingMode.entries[item.itemId]
+                ReadingMode.save(this@PdfViewerActivity, mode)
+                pdfViewerFragment.readingMode = mode
+                true
+            }
+        }.show()
+    }
+
+    private fun setBarsVisible(visible: Boolean) {
+        listOf(appBarLayout to -1f, bottomToolbar to 1f).forEach { (view, direction) ->
+            view.animate().cancel()
+            if (visible) {
+                view.visibility = View.VISIBLE
+                view.animate()
+                    .translationY(0f)
+                    .alpha(1f)
+                    .setDuration(200)
+                    .start()
+            } else {
+                view.animate()
+                    .translationY(direction * view.height)
+                    .alpha(0f)
+                    .setDuration(200)
+                    .withEndAction { view.visibility = View.INVISIBLE }
+                    .start()
+            }
+        }
     }
 
     private suspend fun loadData() {
@@ -208,12 +339,7 @@ class PdfViewerActivity : AppCompatActivity(R.layout.activity_main) {
                         false -> windowInsetsController.show(systemBars)
                     }
 
-                    supportActionBar?.apply {
-                        when (it) {
-                            true -> hide()
-                            false -> show()
-                        }
-                    }
+                    setBarsVisible(!it)
                 }
             }
         }
@@ -226,6 +352,7 @@ class PdfViewerActivity : AppCompatActivity(R.layout.activity_main) {
             getString(messageStringResId),
             Snackbar.LENGTH_LONG
         )
+            .setAnchorView(bottomToolbar)
             .setAction(android.R.string.ok) {}
             .show()
     }

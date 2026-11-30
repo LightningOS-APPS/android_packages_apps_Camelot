@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Viewer -->
+    <string name="go_to_page">Go to page</string>
+    <string name="go_to_page_hint">Page 1–%1$d</string>
+    <string name="go_to_page_invalid">Enter a page between 1 and %1$d</string>
+    <string name="document_loading">The document is still loading</string>
+    <string name="go">Go</string>
+    <string name="reading_mode">Reading mode</string>
+    <string name="reading_mode_day">Day</string>
+    <string name="reading_mode_night">Night</string>
+    <string name="reading_mode_sepia">Sepia</string>
+
+    <!-- Home -->
+    <string name="home_subtitle">Your PDFs</string>
+    <string name="open_pdf">Open a PDF</string>
+    <string name="tab_recent">Recent</string>
+    <string name="tab_pinned">Pinned</string>
+    <string name="empty_recent">PDFs you open will show up here.</string>
+    <string name="empty_pinned">Long-press a PDF to pin it here.</string>
+    <string name="pin">Pin</string>
+    <string name="unpin">Unpin</string>
+    <string name="remove_from_list">Remove from list</string>
+    <string name="file_unavailable">That file is no longer available</string>
+    <plurals name="page_count">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+</resources>

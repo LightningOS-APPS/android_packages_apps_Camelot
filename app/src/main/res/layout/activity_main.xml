@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
      SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-FileCopyrightText: LightningOS
      SPDX-License-Identifier: Apache-2.0
 -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -15,17 +17,85 @@
         android:layout_height="match_parent"
         tools:ignore="NewApi" />
 
+    <!-- LightningOS: slim floating top bar -->
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fitsSystemWindows="true">
+        android:background="@android:color/transparent"
+        android:fitsSystemWindows="true"
+        android:stateListAnimator="@null"
+        app:liftOnScroll="false">
 
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/toolbar"
+        <FrameLayout
+            android:id="@+id/topBar"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:paddingStart="12dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="4dp">
+
+            <com.google.android.material.appbar.MaterialToolbar
+                android:id="@+id/toolbar"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_pill_container"
+                android:elevation="3dp"
+                app:titleTextAppearance="?attr/textAppearanceTitleMedium" />
+        </FrameLayout>
 
     </com.google.android.material.appbar.AppBarLayout>
+
+    <!-- LightningOS: floating toolbar -->
+    <LinearLayout
+        android:id="@+id/bottomToolbar"
+        android:layout_width="wrap_content"
+        android:layout_height="64dp"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/bg_pill_container"
+        android:elevation="3dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp">
+
+        <ImageButton
+            android:id="@+id/buttonShare"
+            style="@style/Camelot.ToolbarButton"
+            android:contentDescription="@string/share"
+            android:src="@drawable/ic_share" />
+
+        <ImageButton
+            android:id="@+id/buttonDownload"
+            style="@style/Camelot.ToolbarButton"
+            android:contentDescription="@string/download"
+            android:src="@drawable/ic_download" />
+
+        <ImageButton
+            android:id="@+id/buttonGoToPage"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_pill_primary"
+            android:contentDescription="@string/go_to_page"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_go_to_page"
+            app:tint="?attr/colorOnPrimary" />
+
+        <ImageButton
+            android:id="@+id/buttonPrint"
+            style="@style/Camelot.ToolbarButton"
+            android:contentDescription="@string/print"
+            android:src="@drawable/ic_print" />
+
+        <ImageButton
+            android:id="@+id/buttonReadingMode"
+            style="@style/Camelot.ToolbarButton"
+            android:contentDescription="@string/reading_mode"
+            android:src="@drawable/ic_reading_mode" />
+    </LinearLayout>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -22,3 +22,16 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# LightningOS: Camelot reads these private androidx.pdf fields by reflection
+-keepclassmembers class androidx.pdf.viewer.fragment.PdfViewerFragment {
+    androidx.pdf.data.DisplayData fileData;
+    androidx.pdf.widget.ZoomView zoomView;
+    androidx.pdf.viewer.PaginatedView paginatedView;
+    androidx.pdf.viewer.PaginationModel paginationModel;
+}
+-keepclassmembers class androidx.pdf.widget.FastScrollView {
+    androidx.pdf.widget.PageIndicator mPageIndicator;
+    androidx.pdf.widget.ZoomView mZoomView;
+    android.graphics.Rect mZoomViewBasePadding;
+}
