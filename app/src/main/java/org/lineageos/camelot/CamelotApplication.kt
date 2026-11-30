@@ -12,6 +12,9 @@ class CamelotApplication : Application() {
     override fun onCreate() {
         super.onCreate()
 
+        // LightningOS: keep crash traces so they can be copied without adb
+        CrashReporter.install(this)
+
         // Observe dynamic colors changes
         DynamicColors.applyToActivitiesIfAvailable(this)
     }

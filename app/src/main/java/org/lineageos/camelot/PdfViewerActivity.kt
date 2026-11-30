@@ -143,6 +143,19 @@ class PdfViewerActivity : AppCompatActivity(R.layout.activity_main) {
         }
         pdfViewerFragment.readingMode = ReadingMode.load(this)
 
+        // keep the floating toolbar above the navigation bar
+        val bottomMargin = (bottomToolbar.layoutParams as android.view.ViewGroup.MarginLayoutParams)
+            .bottomMargin
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(bottomToolbar) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            (v.layoutParams as android.view.ViewGroup.MarginLayoutParams).bottomMargin =
+                bottomMargin + bars.bottom
+            v.requestLayout()
+            insets
+        }
+
+        CrashReporter.showIfAny(this)
+
         addOnNewIntentListener(intentListener)
         intentListener.accept(intent)
 

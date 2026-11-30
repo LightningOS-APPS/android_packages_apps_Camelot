@@ -73,6 +73,8 @@ class HomeActivity : AppCompatActivity(R.layout.activity_home) {
         recentList.adapter = adapter
 
         tabs.setOnCheckedStateChangeListener { _, _ -> refresh() }
+
+        CrashReporter.showIfAny(this)
     }
 
     override fun onResume() {
