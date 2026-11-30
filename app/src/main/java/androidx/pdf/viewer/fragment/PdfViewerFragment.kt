@@ -27,31 +27,35 @@ private fun <T> PdfViewerFragment.privateField(name: String): T? = runCatching {
     }.get(this) as? T
 }.getOrNull()
 
+/**
+ * The live pagination model. The fragment's own field can go stale because
+ * PaginatedView.resetModels() swaps in a new model, so prefer the view's.
+ */
+@Suppress("RestrictedApi")
+private val PdfViewerFragment.liveModel: androidx.pdf.viewer.PaginationModel?
+    get() = privateField<androidx.pdf.viewer.PaginatedView>("paginatedView")?.model
+        ?.takeIf { it.isInitialized }
+        ?: privateField<androidx.pdf.viewer.PaginationModel>("paginationModel")
+            ?.takeIf { it.isInitialized }
+
 @Suppress("RestrictedApi")
 val PdfViewerFragment.pageCount: Int
-    get() = runCatching {
-        privateField<androidx.pdf.viewer.PaginationModel>("paginationModel")?.numPages
-    }.getOrNull() ?: 0 // the model throws until the first page has been laid out
+    get() = runCatching { liveModel?.numPages }.getOrNull() ?: 0
 
 /**
  * Scrolls so [page] (0-based) is at the top. Returns false if the document isn't ready yet.
  */
 @Suppress("RestrictedApi")
 fun PdfViewerFragment.goToPage(page: Int): Boolean = runCatching {
-    goToPageUnchecked(page)
-}.getOrDefault(false)
-
-@Suppress("RestrictedApi")
-private fun PdfViewerFragment.goToPageUnchecked(page: Int): Boolean {
-    val model = privateField<androidx.pdf.viewer.PaginationModel>("paginationModel")
-        ?: return false
-    val zoomView = privateField<androidx.pdf.widget.ZoomView>("zoomView") ?: return false
-    if (page < 0 || page >= model.numPages) return false
+    val model = liveModel ?: return@runCatching false
+    val zoomView = privateField<androidx.pdf.widget.ZoomView>("zoomView")
+        ?: return@runCatching false
+    if (page < 0 || page >= model.numPages) return@runCatching false
     val viewArea = privateField<androidx.pdf.viewer.PaginatedView>("paginatedView")?.viewArea
         ?: android.graphics.Rect(0, 0, model.width, model.size)
     val location = model.getPageLocation(page, viewArea)
     // the 3-arg scrollTo clamps the position and reports it as stable, which makes the
     // viewer lay out and render the pages that are now on screen
     zoomView.scrollTo(zoomView.scrollX, (location.top * zoomView.zoom).toInt(), true)
-    return true
-}
+    true
+}.getOrDefault(false)
