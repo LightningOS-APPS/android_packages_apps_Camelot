@@ -273,10 +273,12 @@ class PdfViewerActivity : AppCompatActivity(R.layout.activity_main) {
                 input.error = getString(R.string.go_to_page_invalid, pages)
                 return
             }
-            if (!pdfViewerFragment.goToPage(page - 1)) {
-                Toast.makeText(this, R.string.document_loading, Toast.LENGTH_SHORT).show()
-            }
             dialog.dismiss()
+            pdfViewerFragment.goToPage(page - 1) { ok ->
+                if (!ok) {
+                    Toast.makeText(this, R.string.document_loading, Toast.LENGTH_SHORT).show()
+                }
+            }
         }
 
         input.setOnEditorActionListener { _, _, _ ->
