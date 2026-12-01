@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="whats_new">What\'s new</string>
+    <string name="changelog_version">Version %1$s</string>
+
+    <!-- Newest first. Add a new array and list it in Changelog.kt for each release. -->
+    <string name="changelog_1_0_title">LightningOS redesign</string>
+    <string-array name="changelog_1_0">
+        <item>Material 3 Expressive look with a floating top bar and bottom toolbar</item>
+        <item>Go to page: jump straight to any page number</item>
+        <item>Reading modes: Day, Night and Sepia, remembered between launches</item>
+        <item>New home screen with an Open a PDF button</item>
+        <item>Recent files with thumbnails, plus a Pinned tab (long-press a file to pin it)</item>
+        <item>Full-screen reading hides both bars when you tap the page</item>
+        <item>Crash reports appear on the next launch with a Copy button</item>
+    </string-array>
+</resources>

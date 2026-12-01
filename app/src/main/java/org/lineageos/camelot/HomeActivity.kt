@@ -74,7 +74,14 @@ class HomeActivity : AppCompatActivity(R.layout.activity_home) {
 
         tabs.setOnCheckedStateChangeListener { _, _ -> refresh() }
 
+        findViewById<View>(R.id.buttonWhatsNew).setOnClickListener {
+            startActivity(Intent(this, ChangelogActivity::class.java))
+        }
+
         CrashReporter.showIfAny(this)
+        if (savedInstanceState == null) {
+            ChangelogActivity.showIfUpdated(this)
+        }
     }
 
     override fun onResume() {
