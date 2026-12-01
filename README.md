@@ -28,6 +28,9 @@ This fork of the LineageOS PDF viewer has a Material 3 Expressive redesign and a
 - It opens by itself once after each update
 - To add a release, add a string array to `res/values/changelog.xml` and list it at the top of `RELEASES` in `ChangelogActivity.kt`
 
+**Frosted glass**
+- The glass button next to What's new on the home screen turns on a blurred, slowly drifting backdrop in your wallpaper colours behind frosted, translucent cards and buttons. In the viewer, the top and bottom bars turn to glass over the page. Remembered
+
 **Crash reports**
 - If Camelot crashes, the error is shown the next time it opens, with a Copy button, so it can be reported without adb
 

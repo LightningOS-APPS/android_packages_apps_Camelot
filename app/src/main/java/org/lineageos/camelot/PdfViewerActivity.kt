@@ -110,6 +110,8 @@ class PdfViewerActivity : AppCompatActivity(R.layout.activity_main) {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // LightningOS: glass bars over the page; no backdrop so documents stay readable
+        FrostedGlass.applyIfOn(this, backdrop = false)
 
         topBar.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
         pdfViewModel.setToolbarHeight(topBar.measuredHeight)

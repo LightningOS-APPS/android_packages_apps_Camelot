@@ -32,6 +32,7 @@ class ChangelogActivity : AppCompatActivity(R.layout.activity_changelog) {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        FrostedGlass.applyIfOn(this) // LightningOS
 
         val toolbar = findViewById<MaterialToolbar>(R.id.changelogToolbar)
         toolbar.setNavigationOnClickListener { finish() }
