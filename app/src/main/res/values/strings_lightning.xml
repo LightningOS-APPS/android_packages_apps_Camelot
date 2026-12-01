@@ -30,7 +30,4 @@
         <item quantity="one">%1$d page</item>
         <item quantity="other">%1$d pages</item>
     </plurals>
-    <string name="frosted_glass">Frosted glass</string>
-    <string name="frosted_glass_on">Frosted glass: on</string>
-    <string name="frosted_glass_off">Frosted glass: off</string>
 </resources>

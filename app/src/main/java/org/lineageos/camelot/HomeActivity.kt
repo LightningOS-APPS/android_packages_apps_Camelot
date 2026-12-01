@@ -74,19 +74,6 @@ class HomeActivity : AppCompatActivity(R.layout.activity_home) {
 
         tabs.setOnCheckedStateChangeListener { _, _ -> refresh() }
 
-        // LightningOS: frosted glass switch
-        findViewById<View>(R.id.buttonGlass).apply {
-            contentDescription = getString(
-                if (FrostedGlass.isOn(context)) R.string.frosted_glass_on
-                else R.string.frosted_glass_off
-            )
-            tooltipText = contentDescription
-            setOnClickListener {
-                FrostedGlass.set(this@HomeActivity, !FrostedGlass.isOn(this@HomeActivity))
-            }
-        }
-        FrostedGlass.applyIfOn(this)
-
         findViewById<View>(R.id.buttonWhatsNew).setOnClickListener {
             startActivity(Intent(this, ChangelogActivity::class.java))
         }

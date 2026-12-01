@@ -24,27 +24,13 @@
             android:text="@string/app_name"
             android:textAppearance="?attr/textAppearanceHeadlineLarge" />
 
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+        <ImageButton
+            android:id="@+id/buttonWhatsNew"
+            style="@style/Camelot.ToolbarButton"
             android:layout_gravity="center_vertical|end"
-            android:orientation="horizontal">
-
-            <!-- LightningOS: frosted glass on/off -->
-            <ImageButton
-                android:id="@+id/buttonGlass"
-                style="@style/Camelot.ToolbarButton"
-                android:contentDescription="@string/frosted_glass"
-                android:src="@drawable/ic_glass"
-                android:tooltipText="@string/frosted_glass" />
-
-            <ImageButton
-                android:id="@+id/buttonWhatsNew"
-                style="@style/Camelot.ToolbarButton"
-                android:contentDescription="@string/whats_new"
-                android:src="@drawable/ic_whats_new"
-                android:tooltipText="@string/whats_new" />
-        </LinearLayout>
+            android:contentDescription="@string/whats_new"
+            android:src="@drawable/ic_whats_new"
+            android:tooltipText="@string/whats_new" />
     </FrameLayout>
 
     <TextView
